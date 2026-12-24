@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living ASCII Studio — Turn Any Photo or Video into Living ASCII Art</title>
+  <meta name="description" content="Transform any photo or video into a living, interactive ASCII art wallpaper right in your browser. Zero setup, 60 FPS, pure HTML/CSS/JS by Vaibhav Gupta (@vaibhavgupta2008)." />
+  <meta name="author" content="Vaibhav Gupta (@vaibhavgupta2008)" />
+  <meta property="og:title" content="Living ASCII Studio" />
+  <meta property="og:description" content="Turn any photo or video into a living, interactive ASCII art wallpaper right in your browser. Drag, drop, customize & export — 100% client-side." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vaibhavgupta2008.github.io/living-ascii-studio/" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="wallpaper" aria-label="Living ASCII Portrait Wallpaper"></canvas>
+
+  <!-- Hidden file inputs for custom photo & video uploads -->
+  <input id="photo-input" type="file" accept="image/*" hidden />
+  <input id="video-input" type="file" accept="video/*" hidden />
+
+  <!-- Subtle corner controls trigger (keeps wallpaper full-screen & uncluttered) -->
+  <div class="hud-corner" id="hud-corner">
+    <button class="hud-pill" id="quick-upload-btn" type="button" title="Upload custom photo or video (or drag &amp; drop anywhere)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <span>Custom Media</span>
+    </button>
+    <button class="hud-pill hud-icon-only" id="panel-toggle-btn" type="button" aria-expanded="false" aria-controls="control-panel" title="Customize ASCII settings (U)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" />
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sleek frosted-glass control drawer -->
+  <aside class="control-panel" id="control-panel" aria-label="ASCII Portrait Controls" aria-hidden="true">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">ASCII Studio</h2>
+        <p class="panel-subtitle" id="media-status">Default Portrait</p>
+      </div>
+      <button class="panel-close" id="panel-close-btn" type="button" aria-label="Close panel" title="Close (Esc)">&times;</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- Media Source -->
+      <section class="panel-section">
+        <h3 class="section-label">Media Source</h3>
+        <div class="btn-grid">
+          <button class="btn btn-primary" id="upload-photo-btn" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+            Add Photo
+          </button>
+          <button class="btn btn-primary" id="upload-video-btn" type="button">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="23 7 16 12 23 17 23 7" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
+            Add Video
+          </button>
+        </div>
+        <div class="btn-grid mt-6">
+          <button class="btn btn-secondary" id="reset-default-btn" type="button">Reset Default</button>
+          <button class="btn btn-secondary" id="replay-btn" type="button" title="Replay intro animation (R)">Replay Intro</button>
+        </div>
+        <p class="hint-text">Tip: Drag &amp; drop any image or video anywhere on screen.</p>
+      </section>
+
+      <!-- Video Playback Controls (shown only when a custom video is active) -->
+      <section class="panel-section hidden" id="video-section">
+        <div class="section-row">
+          <h3 class="section-label">Video Playback</h3>
+          <span class="mono-value" id="video-time">0:00 / 0:00</span>
+        </div>
+        <input class="slider" id="video-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek video" />
+        <div class="video-btn-row">
+          <button class="btn btn-secondary btn-sm" id="video-play-btn" type="button" title="Play / Pause (Space)">Pause</button>
+          <button class="btn btn-secondary btn-sm" id="video-mute-btn" type="button" title="Mute / Unmute">Unmute</button>
+          <button class="btn btn-secondary btn-sm is-active" id="video-loop-btn" type="button" title="Toggle Loop">Loop</button>
+          <select class="select-sm" id="video-speed" aria-label="Playback speed">
+            <option value="0.5">0.5&times;</option>
+            <option value="1" selected>1&times;</option>
+            <option value="1.5">1.5&times;</option>
+            <option value="2">2&times;</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Color Theme -->
+      <section class="panel-section">
+        <h3 class="section-label">Color Theme</h3>
+        <div class="chip-group" id="theme-group" role="radiogroup" aria-label="Color theme">
+          <button class="chip is-active" type="button" data-theme="silver">Silver</button>
+          <button class="chip" type="button" data-theme="original" id="theme-original-chip">Original</button>
+          <button class="chip" type="button" data-theme="matrix">Matrix</button>
+          <button class="chip" type="button" data-theme="cyber">Cyber</button>
+          <button class="chip" type="button" data-theme="amber">Amber</button>
+        </div>
+      </section>
+
+      <!-- Character Set -->
+      <section class="panel-section">
+        <h3 class="section-label">ASCII Style</h3>
+        <div class="chip-group" id="ramp-group" role="radiogroup" aria-label="ASCII character ramp">
+          <button class="chip is-active" type="button" data-ramp="classic">Classic</button>
+          <button class="chip" type="button" data-ramp="minimal">Minimal</button>
+          <button class="chip" type="button" data-ramp="dense">Dense</button>
+          <button class="chip" type="button" data-ramp="blocks">Blocks</button>
+        </div>
+      </section>
+
+      <!-- Tuning Sliders -->
+      <section class="panel-section">
+        <h3 class="section-label">Adjustments</h3>
+
+        <div class="control-row" id="detail-row">
+          <label for="detail-slider">Detail</label>
+          <span class="mono-value" id="detail-value">180</span>
+        </div>
+        <input class="slider" id="detail-slider" type="range" min="80" max="240" step="10" value="180" />
+
+        <div class="control-row">
+          <label for="brightness-slider">Brightness</label>
+          <span class="mono-value" id="brightness-value">0</span>
+        </div>
+        <input class="slider" id="brightness-slider" type="range" min="-80" max="80" step="2" value="0" />
+
+        <div class="control-row">
+          <label for="contrast-slider">Contrast</label>
+          <span class="mono-value" id="contrast-value">1.00</span>
+        </div>
+        <input class="slider" id="contrast-slider" type="range" min="0.5" max="2.2" step="0.05" value="1.0" />
+
+        <div class="control-row">
+          <label for="threshold-slider">Black Cutoff</label>
+          <span class="mono-value" id="threshold-value">14</span>
+        </div>
+        <input class="slider" id="threshold-slider" type="range" min="0" max="110" step="2" value="14" />
+
+        <div class="control-row">
+          <label for="glow-slider">Glow</label>
+          <span class="mono-value" id="glow-value">28%</span>
+        </div>
+        <input class="slider" id="glow-slider" type="range" min="0" max="100" step="2" value="28" />
+      </section>
+
+      <!-- Toggles -->
+      <section class="panel-section">
+        <h3 class="section-label">Effects</h3>
+        <label class="toggle-row">
+          <span>Invert Brightness</span>
+          <input type="checkbox" id="invert-toggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Cinematic Zoom</span>
+          <input type="checkbox" id="zoom-toggle" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+        <label class="toggle-row">
+          <span>Soft Motion Breeze</span>
+          <input type="checkbox" id="motion-toggle" checked />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+      </section>
+
+      <!-- Export / Save -->
+      <section class="panel-section">
+        <h3 class="section-label">Export</h3>
+        <div class="btn-grid">
+          <button class="btn btn-secondary" id="snapshot-btn" type="button">Save PNG</button>
+          <button class="btn btn-secondary" id="export-data-btn" type="button" title="Download portrait-data.js to make this photo your permanent default">Export Data JS</button>
+        </div>
+        <p class="hint-text">Replace <code>portrait-data.js</code> with the exported file to set your photo as the permanent default.</p>
+      </section>
+
+      <div class="panel-footer">
+        <button class="link-btn" id="reset-settings-btn" type="button">Reset Adjustments</button>
+        <span class="shortcut-hint">U: Panel &middot; R: Replay &middot; Space: Play</span>
+        <a class="credit-link" href="https://github.com/vaibhavgupta2008/living-ascii-studio" target="_blank" rel="noopener noreferrer">Made by @vaibhavgupta2008</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-card">
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <h3>Drop Photo or Video</h3>
+      <p>Convert any image or video into a living ASCII wallpaper instantly</p>
+    </div>
+  </div>
+
+  <!-- Subtle status toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="portrait-data.js"></script>
+  <script src="wallpaper.js"></script>
+</body>
+</html>
