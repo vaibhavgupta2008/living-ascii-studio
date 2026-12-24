@@ -19,7 +19,20 @@ No install. No build step. No Python required. **Just drop a file and watch it c
   <img src="https://img.shields.io/badge/Works-Offline_&_Mobile-0d1117?style=flat-square" alt="Offline and Mobile" />
 </p>
 
+<p>
+  <img src="assets/hero.jpg" alt="Living ASCII Studio Hero Banner" width="100%" />
+</p>
+
 </div>
+
+---
+
+## 🎨 Color Themes Preview
+
+<p align="center">
+  <img src="assets/themes.jpg" alt="Living ASCII Studio color themes: Silver, Original RGB, Matrix, Amber" width="100%" />
+</p>
+<p align="center"><em>Concept showcase of Silver, Original RGB, Matrix, and Amber themes.</em></p>
 
 ---
 
